@@ -30,6 +30,23 @@ def cmd_capture(args: argparse.Namespace) -> None:
     print("pools stored:", total, flush=True)
 
 
+def cmd_hourly(args: argparse.Namespace) -> None:
+    """Hourly job: capture pools that just turned 24 h old, then snapshot pools at 24/168/336 h."""
+    from datetime import UTC, datetime
+
+    from survival.snapshot import take_snapshots
+
+    load_env()
+    db = connect()
+    with CoinGeckoClient() as cg:
+        if not cg.pro:
+            raise SystemExit("hourly needs COINGECKO_API_KEY in .env")
+        for dex in config.COHORT_DEXES:
+            capture_window(cg, db, dex, 23, 25)  # overlapping 2 h window; duplicates are ignored
+        done = take_snapshots(cg, db)
+        print(datetime.now(UTC).isoformat(timespec="seconds"), "snapshots", done, "calls", cg.calls, flush=True)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="survival")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -39,6 +56,8 @@ def main() -> None:
     c.add_argument("--step", type=int, default=1)
     c.add_argument("--dexes", default="")
     c.set_defaults(func=cmd_capture)
+    h = sub.add_parser("hourly", help="capture newest cohort hour + age snapshots")
+    h.set_defaults(func=cmd_hourly)
     args = p.parse_args()
     args.func(args)
 

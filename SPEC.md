@@ -1,90 +1,84 @@
-# Launch Survival — Build Spec (v2)
+# Launch Survival — Build Spec (v3, 2026-12-02)
 
-Long Tail Hackathon (Superteam × CoinGecko API, Solana) · build window 1–15 Dec 2026 · winners 22 Dec
+Long Tail Hackathon (Superteam × CoinGecko API, Solana) · build window 1–15 Dec 2026 · submit by 15 Dec 23:59 UTC (aim ~20:00 Belgrade)
 Track: **Analytics, Data & Media** (lens: "is the insight original and accurate, and would people share it?")
-Replaces the v1 "Creator Dump Radar" spec. Working name; the owner picks the final name.
+v3 folds in reviews from Qwen, ChatGPT and Gemini (all three asked the same prompt; ideas checked against the live API).
 
-Rules checked on 2026-12-02 from the official listing (superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data):
-new work from 1 Dec only (README must say what is new), CoinGecko API core, Solana used meaningfully,
-no keys in the repo, no fabricated results, judge can run it from the README, ≤3-minute demo, CoinGecko attribution.
+## 1. The question
 
-## 1. The question (everything serves this)
+> What share of new Solana tokens is still active 1, 7 and 14 days after launch — and how wrong is the
+> number you get if you start counting late?
 
-> How many new Solana tokens are still alive 1, 7 and 30 days after launch —
-> by launchpad, by graduation, and by **the creator's launch history**?
+"Most tokens die" is known. Our two original findings, published whatever the data says:
+1. **Late-discovery bias.** The megafilter lists every pump.fun pool for ~7–9 days, then most drop out
+   (2 d: ~1,500/h; 10 d: ~53/h; 28 d: ~6/h). We captured every launch while young. Around 12 Dec we re-query the
+   same birth windows and compare: full cohort vs the subset a late study would still find. Same tokens, same test.
+2. **Graduation ≠ survival.** Day-7 activity of tokens that graduated (status frozen at 24 h, so no conditioning on
+   the future) vs those that did not, within pump.fun.
 
-CoinGecko lists "Launchpad survival study" as its first Analytics idea. Our edge is the creator angle:
-does a creator who has launched many tokens before produce tokens that die faster? We publish
-whatever the data says, including "no difference".
+Day 30 is shown only for cohorts that are ≥ 30 days old; never extrapolated. Before 15 Dec it says "pending".
 
-## 2. Definitions (pre-registered in `survival/config.py`, versioned in `docs/THRESHOLD_CHANGES.md`)
+## 2. Definitions (`survival/config.py`, versioned in `docs/THRESHOLD_CHANGES.md` after first publication)
 
-- **Launch cohort:** Solana pools created in a given UTC day, per launchpad/DEX, taken from the
-  CoinGecko pools megafilter (`networks=solana`, `dexes=…`, `pool_created_hour_min/max`, `sort=pool_created_at_desc`).
-  Sampling rule fixed in config (cap per cohort per DEX), written on the dashboard.
-- **Alive at day N:** in the 24 h window ending N days after creation, USD volume ≥ `ALIVE_MIN_VOLUME_USD`
-  and close ≥ `ALIVE_MIN_PRICE_FRACTION` × post-launch peak (from pool OHLCV).
-- **Alive now:** current `reserve_in_usd` ≥ `ALIVE_MIN_RESERVE_USD` (pool data) — **graduated pools only**.
-  Probe 2026-12-02: non-graduated pump.fun bonding-curve pools report ~$2.4–2.8k reserve even with no trades for
-  weeks (virtual curve reserve), so for them "alive" is decided by trading activity only.
-- **Liquidity pulled:** a `remove` liquidity event ≥ `PULL_MIN_FRACTION` of the pool's peak liquidity
-  (CoinGecko liquidity events; PumpSwap and Meteora DAMM v2 only, May 2026 onward). Shown only where supported.
-- **No data / not resolvable** is its own bucket, never counted as alive or dead.
+- Unit = one launched **token**. Volume is summed over the launch pool and the graduated destination pool
+  (`launchpad_details.migrated_destination_pool_address`), otherwise graduates would look dead.
+- Day N = `[launch + (N-1)·24h, launch + N·24h)`, anchored to the launch time.
+- **Active on day N:** day-N volume ≥ $1,000 AND price ≥ 10% of the peak reached up to day N (no look-ahead).
+  Sensitivity view: ≥ 10 unique traders; volume-only.
+- Four statuses: active · below · unresolved (missing data / API error) · too young. Range shown as A/N to (A+U)/N.
+- Non-graduated bonding-curve reserve (~$2.5k virtual) is never a sign of life.
+- Launchpad = CoinGecko DEX id (pump-fun, raydium-launchlab, meteora-dbc, bags-fm, letsbonk-fun, moonit).
+  Pads with fewer than 30 tokens in a cell are greyed out. Wilson 95% intervals everywhere.
 
-## 3. Data
+## 3. Data (all verified live on 2026-12-02 with the Analyst key)
 
-CoinGecko Pro API (Analyst key, header `x-cg-pro-api-key`, base `https://pro-api.coingecko.com/api/v3`):
-- `/onchain/pools/megafilter` — cohort universe by pool age and DEX
-- `/onchain/networks/solana/pools/multi/{addresses}` — up to 50 pools per call; reserve, FDV, `launchpad_details` (graduation)
-- `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` — history back to Sep 2021 on Analyst
-- `/onchain/networks/solana/pools/{pool}/liquidity_events` — add/remove events
-- optional: `/onchain/networks/solana/tokens/{addr}/top_holders`, holders chart
-
-Solana:
-- Creator wallet and its prior launches read from chain (Solana RPC) — new code in this repo.
-  The RugBuster Solana API may be used as an external service for cross-checks only; it is prior work and is
-  named as such in `docs/PRIOR_WORK.md`.
-- Weekly dataset snapshot: SHA-256 of the published CSV, written as a **Solana Memo** transaction
-  (devnet while building; mainnet only with the owner's word and a dedicated wallet he funds). The dashboard links each
-  snapshot's transaction, and `scripts/verify_snapshot.py` re-hashes the CSV and checks the memo.
+- `/onchain/pools/megafilter` — capture every new pool per DEX in 1–2 h windows while ≤ 9 days old.
+- `/onchain/networks/solana/pools/multi/{≤50}` — hourly snapshots of every pool at age 24 h / 168 h / 336 h:
+  h24 volume, unique traders, buys/sells, reserve, price, graduation (`completed`, `completed_at`, destination pool).
+  Whole population, no sampling (~1,500 pools/h ÷ 50 per call).
+- `/onchain/networks/solana/pools/{pool}/ohlcv/hour` — price test and curves, only for tokens that pass the
+  volume test plus a seeded random sample (call budget: 500k/month).
+- `/onchain/networks/solana/pools/{pool}/liquidity_events` — LP pulls on graduated PumpSwap / Meteora DAMM v2 pools.
+- Solana: migration and creation evidence for the inspectable example token; daily dataset SHA-256 written as a
+  Memo (devnet while building; mainnet only on the owner's word). Claim: "this file matches the version committed at
+  this slot" — not "the data is correct".
 
 ## 4. Output
 
-Public static dashboard (Cloudflare Pages) + JSON/CSV:
-1. Survival curves (day 1 / 7 / 30) per launchpad
-2. Same, split by creator history bucket (first launch, 2–10, 11+)
-3. Graduated vs not graduated (bonding-curve tokens)
-4. "This week's cohort" updating daily
-5. Methodology page: definitions, thresholds, sample sizes, what is missing
-6. Share cards (PNG) for each headline chart + a weekly X thread draft
-7. CoinGecko attribution wherever data is shown
+1. Headline: late-discovery bias chart (two bars, same launch windows, denominators printed).
+2. Survival by day (1/7/14) for pump.fun; other pads where n allows.
+3. Graduated vs not (frozen at 24 h).
+4. **Mint lookup:** paste a token → its launchpad, graduation, day-N status and the base rate of its cohort.
+5. Methodology page; share cards (PNG) with CoinGecko attribution; CSV download.
+6. `python -m survival demo` rebuilds every chart from the frozen dataset without a key; a keyed command refreshes a
+   small live sample.
 
-## 5. Out of scope
+## 5. Out of scope (decided)
 
-Trading, wallets holding funds, verdicts or "safe" labels, multi-chain, retraining any model,
-reskinning a Builder Kit recipe, claims not backed by the published data.
+RPC backfill of November launches (too expensive, biased alternatives); funder clustering and creator scoring
+(prior RugBuster work); "best launchpad" ranking on overlapping intervals; verdicts or "safe" labels.
+Creator history: optional, sample-only, labelled "same-wallet lower bound" — decided after first numbers.
 
 ## 6. Stack
 
-Python 3.12, httpx, SQLite (data) → static HTML + Chart.js. GitHub Actions daily refresh (key as a GitHub secret).
-`make test` = ruff + mypy + pytest. CI uses recorded fixtures only, never live APIs.
-Judge path: `python -m survival demo` builds the dashboard from fixtures with no key.
+Python 3.12+, httpx, SQLite → static HTML + Chart.js on Cloudflare Pages. Hourly job via Windows Task Scheduler on the
+owner's always-on machine (`LaunchSurvivalHourly`). `make test` = ruff + mypy + pytest, fixtures only.
 
 ## 7. Milestones
 
 | Day | Goal |
 |---|---|
-| Dec 2–3 | Probe data, CoinGecko client with fixtures, backfill a 30-day sample |
-| Dec 4–5 | Survival metrics + creator history join, tests |
-| Dec 6–7 | Dashboard v1 live |
-| Dec 8 | Memo snapshot + verify script |
-| Dec 9–10 | Share cards, daily refresh |
-| Dec 11–12 | Hardening, README, PRIOR_WORK, JUDGE_GUIDE |
-| Dec 13 | Evidence snapshots, demo script |
-| Dec 14 | Owner review, video |
-| Dec 15 | Submit (by ~20:00 Belgrade) |
+| Dec 2 | ✅ key, client, capture of 1–9 day cohorts, hourly snapshots running |
+| Dec 3–4 | OHLCV price test for volume-passers + sample; first numbers; first bias re-query on 10–12 d windows |
+| Dec 5–7 | Dashboard v1 + mint lookup live |
+| Dec 8–9 | Memo snapshot + verify script; share cards |
+| Dec 10–11 | Public repo, README (what is new since 1 Dec), PRIOR_WORK, JUDGE_GUIDE |
+| Dec 12 | Final late-discovery re-query; freeze dataset |
+| Dec 13 | Evidence, demo script |
+| Dec 14 | Owner records video |
+| Dec 15 | Submit |
 
 ## 8. Honesty rules
 
-Show sample sizes and missing data. Never round in our favour. Do not change thresholds after the first
-published run without a versioned note. If the creator angle shows nothing, say so.
+Show n, missing data and intervals. Never round in our favour. No threshold changes after first publication without a
+versioned note. If a finding is null, publish it as null.

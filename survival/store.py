@@ -1,4 +1,4 @@
-"""SQLite storage for cohorts and pool snapshots."""
+﻿"""SQLite storage for cohorts and pool snapshots."""
 
 from __future__ import annotations
 
@@ -34,6 +34,6 @@ create table if not exists capture_runs (
 
 def connect(path: Path = DEFAULT_DB) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(path)
+    db = sqlite3.connect(path, timeout=120)
     db.executescript(SCHEMA)
     return db
