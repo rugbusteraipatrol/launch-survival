@@ -1,0 +1,290 @@
+{
+ "data": [
+  {
+   "attributes": {
+    "name": "Raydium"
+   },
+   "id": "raydium",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Orca"
+   },
+   "id": "orca",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Raydium (CLMM)"
+   },
+   "id": "raydium-clmm",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "FluxBeam"
+   },
+   "id": "fluxbeam",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Meteora"
+   },
+   "id": "meteora",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Dexlab"
+   },
+   "id": "dexlab",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Daos.fun"
+   },
+   "id": "daos-fun",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "PumpSwap"
+   },
+   "id": "pumpswap",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Virtuals (Solana)"
+   },
+   "id": "virtuals-solana",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Boop.fun"
+   },
+   "id": "boop-fun",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Saros AMM"
+   },
+   "id": "saros-amm",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Meteora DBC"
+   },
+   "id": "meteora-dbc",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Byreal"
+   },
+   "id": "byreal",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Pancakeswap V3 (Solana)"
+   },
+   "id": "pancakeswap-v3-solana",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Meteora DAMM V2"
+   },
+   "id": "meteora-damm-v2",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Raydium Launchlab"
+   },
+   "id": "raydium-launchlab",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Pump.fun"
+   },
+   "id": "pump-fun",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Saros DLMM"
+   },
+   "id": "saros-dlmm",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Wavebreak"
+   },
+   "id": "wavebreak",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Heaven"
+   },
+   "id": "heaven",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Token Mill"
+   },
+   "id": "token-mill",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "DeFiTuna"
+   },
+   "id": "defituna",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Moonit"
+   },
+   "id": "moonit",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Humidifi"
+   },
+   "id": "humidifi",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Zora"
+   },
+   "id": "zora",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Bags.fm"
+   },
+   "id": "bags-fm",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Moonshot"
+   },
+   "id": "moonshot",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Clanker (Solana)"
+   },
+   "id": "clanker-solana",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Printr V2"
+   },
+   "id": "printr-v2",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Manifest"
+   },
+   "id": "manifest",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "MetaDAO"
+   },
+   "id": "metadao",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "ZeroFi"
+   },
+   "id": "zerofi",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "EasyA Kickstart"
+   },
+   "id": "easya-kickstart",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "StonkFun"
+   },
+   "id": "stonkfun",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "letsbonk.fun"
+   },
+   "id": "letsbonk-fun",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Hadron"
+   },
+   "id": "hadron",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Meme.fun"
+   },
+   "id": "memefun",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Jup Lend AMM"
+   },
+   "id": "jup-lend-amm",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "DeepSwap"
+   },
+   "id": "deepswap",
+   "type": "dex"
+  },
+  {
+   "attributes": {
+    "name": "Meteora DLMM Pro"
+   },
+   "id": "meteora-dlmm-pro",
+   "type": "dex"
+  }
+ ],
+ "links": {
+  "first": "https://api.geckoterminal.com/api/v2/networks/solana/dexes?page=1",
+  "last": "https://api.geckoterminal.com/api/v2/networks/solana/dexes?page=1",
+  "next": null,
+  "prev": null
+ }
+}

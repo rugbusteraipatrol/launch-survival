@@ -1,0 +1,40 @@
+{
+ "data": {
+  "attributes": {
+   "ohlcv_list": [
+    [
+     1796169600,
+     6.646001311024957e-06,
+     6.646001311024957e-06,
+     2.2296789601982836e-06,
+     2.2296789601982836e-06,
+     2112.4357125568904
+    ],
+    [
+     1796083200,
+     2.059260505470365e-06,
+     9.25029589897083e-06,
+     2.059260505470365e-06,
+     6.646001311024957e-06,
+     44196.23689941913
+    ]
+   ]
+  },
+  "id": "f64afd9c-4e1b-47cd-8de2-870723df060b",
+  "type": "ohlcv_request_response"
+ },
+ "meta": {
+  "base": {
+   "address": "EqMGN8exwmGMGhkyfj4P2KL7SxyNFPR1LJccpZwJpump",
+   "coingecko_coin_id": null,
+   "name": "Wojak Doge",
+   "symbol": "WOGE"
+  },
+  "quote": {
+   "address": "So11111111111111111111111111111111111111112",
+   "coingecko_coin_id": "wrapped-solana",
+   "name": "Wrapped SOL",
+   "symbol": "SOL"
+  }
+ }
+}

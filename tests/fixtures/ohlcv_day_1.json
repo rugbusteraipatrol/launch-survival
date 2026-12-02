@@ -1,0 +1,40 @@
+{
+ "data": {
+  "attributes": {
+   "ohlcv_list": [
+    [
+     1796169600,
+     7.508565036608351e-06,
+     1.159302291238292e-05,
+     6.802670891293285e-06,
+     1.092382394550626e-05,
+     9498.782662649926
+    ],
+    [
+     1796083200,
+     4.210816689284143e-06,
+     4.159438281937791e-05,
+     3.515323202823542e-06,
+     7.508565036608351e-06,
+     233677.05790574558
+    ]
+   ]
+  },
+  "id": "61008ecf-4305-4923-bf3f-8bb78af1485c",
+  "type": "ohlcv_request_response"
+ },
+ "meta": {
+  "base": {
+   "address": "C8LRCRwsdyvRk4L18gcsYRPMZcCL6G98dkCCCNGNpump",
+   "coingecko_coin_id": null,
+   "name": "Private Doge",
+   "symbol": "pDOGE"
+  },
+  "quote": {
+   "address": "DoGEV7LASBkQbibMc5k5vKnTZoMg423GpJ5QtJEGfm7R",
+   "coingecko_coin_id": null,
+   "name": "Dogecoin",
+   "symbol": "DOGE"
+  }
+ }
+}
