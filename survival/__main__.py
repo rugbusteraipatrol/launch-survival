@@ -1,0 +1,47 @@
+"""CLI: python -m survival capture --from-hours 24 --to-hours 216"""
+
+from __future__ import annotations
+
+import argparse
+import time
+
+from survival import config
+from survival.capture import capture_window
+from survival.client import CoinGeckoClient
+from survival.env import load_env
+from survival.store import connect
+
+
+def cmd_capture(args: argparse.Namespace) -> None:
+    load_env()
+    db = connect()
+    dexes = args.dexes.split(",") if args.dexes else list(config.COHORT_DEXES)
+    with CoinGeckoClient() as cg:
+        if not cg.pro:
+            raise SystemExit("capture needs COINGECKO_API_KEY in .env (megafilter is Analyst+)")
+        for dex in dexes:
+            # young -> old with created_at desc: pools only drift into the next (older) window,
+            # so drift during paging gives duplicates (ignored), never gaps.
+            for h in range(args.from_hours, args.to_hours, args.step):
+                t = time.time()
+                n = capture_window(cg, db, dex, h, h + args.step)
+                print(f"{dex} {h}-{h + args.step}h: {n} pools in {time.time() - t:.0f}s (calls {cg.calls})", flush=True)
+    total = db.execute("select count(*) from pools").fetchone()[0]
+    print("pools stored:", total, flush=True)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="survival")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("capture", help="store launch cohorts from megafilter")
+    c.add_argument("--from-hours", type=int, default=24)
+    c.add_argument("--to-hours", type=int, default=48)
+    c.add_argument("--step", type=int, default=1)
+    c.add_argument("--dexes", default="")
+    c.set_defaults(func=cmd_capture)
+    args = p.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

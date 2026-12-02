@@ -29,5 +29,8 @@ CREATOR_BUCKETS = ((0, 0, "first launch"), (1, 9, "2-10 launches"), (10, None, "
 
 # --- Cohort sampling --------------------------------------------------------------------------
 NETWORK = "solana"
-COHORT_DEXES = ("pump-fun", "pumpswap", "raydium-launchlab", "meteora-dbc")
-COHORT_CAP_PER_DEX_PER_DAY = 200  # megafilter returns 20 per page -> at most 10 pages per DEX/day
+# Launchpads (bonding-curve venues) as named by CoinGecko onchain. PumpSwap is where pump.fun tokens
+# graduate to, so it is not a launch venue. All pools are captured (no sampling): ~1,500 pump.fun
+# pools per hour on 2026-11-30.
+COHORT_DEXES = ("pump-fun", "raydium-launchlab", "meteora-dbc", "bags-fm", "letsbonk-fun", "moonit")
+CAPTURE_MAX_AGE_HOURS = 216  # megafilter is complete for ~7-9 days, then pools drop out of it

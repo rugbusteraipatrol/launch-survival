@@ -21,7 +21,8 @@ def main() -> None:
         print("megafilter pump-fun pools aged 7-8 days (page 1):", len(rows))
         if rows:
             a = rows[0]["attributes"]
-            print("example:", a.get("name"), "| created", a.get("pool_created_at"), "| reserve", a.get("reserve_in_usd"))
+            print("example:", a.get("name"), "| created", a.get("pool_created_at"),
+                  "| reserve", a.get("reserve_in_usd"))
         print("api calls:", cg.calls)
 
 
