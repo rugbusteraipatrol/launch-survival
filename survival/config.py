@@ -10,10 +10,14 @@ from __future__ import annotations
 THRESHOLDS_VERSION = "v1-draft"  # becomes "v1" on the first published run
 
 # --- Alive at day N (from pool OHLCV, daily candles, USD) -------------------------------------
-# In the 24 h candle that ends N days after pool creation:
-ALIVE_MIN_VOLUME_USD = 1_000.0  # at least this much traded volume
-ALIVE_MIN_PRICE_FRACTION = 0.10  # and close >= 10% of the post-launch peak (high)
-SURVIVAL_DAYS = (1, 7, 30)
+# Unit = one launched TOKEN (not one pool). A pump.fun token that graduates moves its trading from
+# the bonding-curve pool to a PumpSwap pool; volume and price are summed/taken across all of the
+# token's pools, otherwise every graduated token would look dead the day it graduates.
+# In the 24 h candle that ends N days after launch:
+ALIVE_MIN_VOLUME_USD = 1_000.0  # at least this much traded volume (all pools of the token)
+ALIVE_MIN_PRICE_FRACTION = 0.10  # and close >= 10% of the peak reached UP TO day N (no look-ahead)
+SURVIVAL_DAYS = (1, 7, 14, 30)  # 30 is reported only for cohorts that are >= 30 days old; never extrapolated
+MIN_CELL_N = 30  # cells with fewer tokens are shown greyed out, with Wilson 95% intervals everywhere
 
 # --- Alive now (pool reserve) -----------------------------------------------------------------
 # Graduated / non-bonding-curve pools only. Non-graduated pump.fun bonding-curve pools report a
