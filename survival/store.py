@@ -35,5 +35,6 @@ create table if not exists capture_runs (
 def connect(path: Path = DEFAULT_DB) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=120)
+    db.execute("pragma journal_mode=wal")
     db.executescript(SCHEMA)
     return db
