@@ -17,3 +17,9 @@ Day-30 is not measurable before the deadline without a biased sample; the dashbo
 
 ## Open checks
 - Liquidity events: cursor/meta field names are assumed; verify against a live response.
+
+## 2026-12-02 (later)
+- Reviews from Qwen + ChatGPT taken in: token as unit (follow graduation), running peak (no look-ahead), windows anchored to launch time on hourly candles, four statuses (active / below / unresolved / too young) with A/N..(A+U)/N range, graduation frozen at 24 h, pump.fun first.
+- New headline candidate: late-discovery bias. Re-run megafilter around 12 Dec for the same birth windows captured today; compare day-7 activity of the full captured cohort vs the subset still listed.
+- Call budget: 500k calls on the Analyst key. Capture ~16k calls for 9 days. Outcomes: random sample per launch hour (not every token), ~2 calls per token.
+- outcomes.py + 9 tests (20 total).
