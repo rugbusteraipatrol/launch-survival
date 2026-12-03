@@ -36,3 +36,18 @@ Day-30 is not measurable before the deadline without a biased sample; the dashbo
   - captured young 27,224; still listed after the cliff 3,521 (12.9%); 3,504 of them were in our capture (17 missed by the capture, ~0.5%).
   - day-7 >= $1k volume: full cohort 0.08% [0.05-0.12] vs late study 0.29% [0.16-0.52], about 3.6x higher. >= 10 traders: 0.21% vs 0.77%. Graduated: 1.83% vs 2.48%.
   - Small counts (22 and 10 active). Repeat on more windows before calling it a finding.
+
+### 2026-12-03: meteora-dbc "graduated" check
+
+`launchpad_details.completed` is set for 2,635 of 3,075 DBC pools at 24h (86%). Time from pool creation to
+`completed_at`:
+
+| | <=60 s | 1-10 min | 10-60 min | >1 h |
+|---|---|---|---|---|
+| meteora-dbc graduated | 1,470 (31 with vol >= $1k at 24h) | 486 (113) | 655 (302) | 24 (16) |
+| pump-fun graduated | 167 (102) | 533 (184) | 127 (85) | 192 (63) |
+
+56% of DBC "graduations" complete within a minute of launch and almost none of those trade. These are launchpad
+configs that migrate at once (or a creator buy that fills the curve), not a market outcome. Decision: graduation is
+not reported as an outcome for meteora-dbc. DBC survival uses volume/price on the merged token only, and the
+memo states why.
