@@ -45,6 +45,11 @@ def cmd_hourly(args: argparse.Namespace) -> None:
             capture_window(cg, db, dex, 23, 25)  # overlapping 2 h window; duplicates are ignored
         done = take_snapshots(cg, db)
         print(datetime.now(UTC).isoformat(timespec="seconds"), "snapshots", done, "calls", cg.calls, flush=True)
+        from survival import pricecheck
+
+        for target in (24, 168, 336):
+            counts = pricecheck.run(cg, db, target)  # new screen passers only; samples are one-off runs
+            print(f"  price test day {target // 24}: {counts} calls {cg.calls}", flush=True)
 
 
 def main() -> None:
