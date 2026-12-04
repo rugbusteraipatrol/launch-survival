@@ -62,6 +62,35 @@ def cmd_report(args: argparse.Namespace) -> None:
     print("tokens", s["tokens"], "| survival cells", len(s["survival"]), "| bias runs", len(s["bias"]))
 
 
+def cmd_export(args: argparse.Namespace) -> None:
+    from survival import dataset
+
+    m = dataset.export(connect())
+    for t, meta in m["tables"].items():  # type: ignore[attr-defined]
+        print(f"{t:14} {meta['rows']:>9,} rows  sha256 {meta['sha256']}")
+
+
+def cmd_demo(args: argparse.Namespace) -> None:
+    """Rebuild every dashboard number from the frozen dataset, no API key needed."""
+    from pathlib import Path
+
+    from survival import dataset, report
+
+    db = dataset.load(Path(args.dataset))
+    s = report.build(db)
+    print(f"tokens {s['tokens']:,} launched {s['launch_range'][0]} -> {s['launch_range'][1]}")
+    for c in s["survival"]:
+        if c["shown"]:
+            r = c["rate"]
+            print(f"  {c['dex']:18} day {c['day']:>2}: {r['k']:>5,}/{r['n']:>6,} = {100 * r['p']:.2f}% "
+                  f"[{100 * r['lo']:.2f}-{100 * r['hi']:.2f}]")
+    for b in s["bias"]:
+        f, late = b["full"], b["late"]
+        print(f"  bias {b['born_from'][:13]}..{b['born_to'][:13]}: every token {f['k']}/{f['n']}, "
+              f"late study {late['k']}/{late['n']} (still listed {b['still_listed']:,} of {b['captured']:,})")
+    print("dashboard data written to web/data; view it with: python -m http.server 8000 --directory web")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="survival")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -75,6 +104,11 @@ def main() -> None:
     h.set_defaults(func=cmd_hourly)
     r = sub.add_parser("report", help="build web/data (summary.json + lookup shards) from the database")
     r.set_defaults(func=cmd_report)
+    e = sub.add_parser("export", help="write the frozen dataset (CSV.gz + SHA-256 manifest) to dist/dataset")
+    e.set_defaults(func=cmd_export)
+    d = sub.add_parser("demo", help="rebuild the dashboard from the frozen dataset (no API key)")
+    d.add_argument("--dataset", default="dist/dataset")
+    d.set_defaults(func=cmd_demo)
     args = p.parse_args()
     args.func(args)
 
