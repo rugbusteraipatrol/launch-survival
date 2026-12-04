@@ -24,6 +24,7 @@ Day 30 is shown only for cohorts that are ≥ 30 days old; never extrapolated. B
   (`launchpad_details.migrated_destination_pool_address`), otherwise graduates would look dead.
 - Day N = `[launch + (N-1)·24h, launch + N·24h)`, anchored to the launch time.
 - **Active on day N:** day-N volume ≥ $1,000 AND price ≥ 10% of the peak reached up to day N (no look-ahead).
+  Day 1 leaves out the candle that holds the launch (v2, 2026-12-04; see docs/THRESHOLD_CHANGES.md).
   Sensitivity view: ≥ 10 unique traders; volume-only.
 - Four statuses: active · below · unresolved (missing data / API error) · too young. Range shown as A/N to (A+U)/N.
 - Non-graduated bonding-curve reserve (~$2.5k virtual) is never a sign of life.
