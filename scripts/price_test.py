@@ -48,6 +48,9 @@ def main() -> None:
     ap.add_argument("--dex", default="pump-fun")
     ap.add_argument("--fail-sample", type=int, default=300)
     ap.add_argument("--seed", type=int, default=20261204)
+    ap.add_argument("--fail-min-volume", type=float, default=0.0,
+                    help="sample failers only from snapshot volume >= this (near-threshold check)")
+    ap.add_argument("--skip-passers", action="store_true")
     args = ap.parse_args()
     day = args.target // 24
     load_env()
@@ -55,15 +58,16 @@ def main() -> None:
     db.executescript(SCHEMA)
     rows = db.execute(
         """select p.pool, p.pool_created_at, s.dest_pool,
-                  (coalesce(s.volume_h24,0)+coalesce(s.dest_volume_h24,0)) >= 1000
+                  (coalesce(s.volume_h24,0)+coalesce(s.dest_volume_h24,0)) >= 1000,
+                  coalesce(s.volume_h24,0)+coalesce(s.dest_volume_h24,0)
            from snapshots s join pools p on p.pool=s.pool
            where p.dex=? and s.target_age_h=?
              and not exists (select 1 from price_status x where x.pool=p.pool and x.target_age_h=s.target_age_h)
            order by p.pool""",
         (args.dex, args.target),
     ).fetchall()
-    passers = [r for r in rows if r[3]]
-    failers = [r for r in rows if not r[3]]
+    passers = [] if args.skip_passers else [r for r in rows if r[3]]
+    failers = [r for r in rows if not r[3] and r[4] >= args.fail_min_volume]
     rng = random.Random(args.seed)
     sample = rng.sample(failers, min(args.fail_sample, len(failers)))
     todo = [(r, "pass") for r in passers] + [(r, "fail_sample") for r in sample]
@@ -71,7 +75,7 @@ def main() -> None:
     now = int(datetime.now(UTC).timestamp())
     counts: dict[tuple[str, str], int] = {}
     with CoinGeckoClient() as cg:
-        for i, ((pool, created, dest, _), screen) in enumerate(todo, 1):
+        for i, ((pool, created, dest, _, _v), screen) in enumerate(todo, 1):
             launch = ts(created)
             before = launch + day * DAY + 3600
             ok = True

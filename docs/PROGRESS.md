@@ -51,3 +51,39 @@ Day-30 is not measurable before the deadline without a biased sample; the dashbo
 configs that migrate at once (or a creator buy that fills the curve), not a market outcome. Decision: graduation is
 not reported as an outcome for meteora-dbc. DBC survival uses volume/price on the merged token only, and the
 memo states why.
+
+### 2026-12-04: full activity test (volume AND price) from hourly candles
+
+`scripts/price_test.py` pulls hourly OHLCV for the launch pool and the graduated pool of every token that passed
+the snapshot volume screen, plus seeded random samples of tokens that failed it, and applies
+`outcomes.status_at_day`.
+
+**Bug found and fixed:** hourly candles are aligned to the clock hour, so the candle that holds the launch starts
+up to 59 min BEFORE `pool_created_at` and was dropped from day 1. Now its start is clamped to the launch time
+(test added: `test_launch_hour_candle_counts_for_day_1`).
+
+**Day 1 is dominated by the launch-hour burst.** Many tokens trade $1k+ in their first hour and never again.
+The snapshot `volume_h24` taken at ~24 h sometimes still includes that hour and sometimes not, so the day-1
+snapshot screen is not a stable measure. 23% of randomly sampled screen-FAILERS (69/300) are "active" by
+candles, all through launch-hour volume only. Decision: day 1 is reported **excluding the launch-hour candle**
+(volume over the rest of day 1 >= $1k and close >= 10% of peak). For that measure the screen holds: 0/300 random
+failers pass it. In the near-threshold stratum (snapshot volume $300-$1k, 3,497 pump.fun tokens), 11 of 615
+sampled pass, so about 62 tokens are missed. This is added as an estimate.
+
+| launchpad | day | volume + price, incl. launch hour | excl. launch hour |
+|---|---|---|---|
+| pump-fun | 1 | not reported (screen unstable) | 1,133/71,276 = 1.59% [1.50-1.68], about 1.68% with the near-threshold estimate |
+| pump-fun | 7 | 47/66,941 = 0.07% [0.05-0.09] | (same; launch hour is not in day 7) |
+| letsbonk-fun | 1 | - | 32/1,213 = 2.64% [1.87-3.70] |
+| raydium-launchlab | 1 | - | 19/871 = 2.18% [1.40-3.38] |
+| meteora-dbc | 1 | - | 27/3,720 = 0.73% [0.50-1.05]; 541 of 598 volume passers fail the price test. Check before publishing. |
+
+Day 7: 47 of 66 volume passers also pass the price test; 0 of 100 random failers are active.
+
+**Late-discovery re-query, second window** (pump.fun births 11-26T07..11-27T05, run 12-04 07:08 UTC):
+36,652 captured young, 5,172 (14.1%) still listed. Day-7 vol >= $1k: full cohort 39/36,652 = 0.11% [0.08-0.15]
+vs late study 25/5,157 = 0.48% [0.33-0.71], about 4.4x. Both windows pooled: 0.095% vs 0.40%, about 4.2x, and the
+intervals do not overlap.
+
+Process note: never edit a .cmd file while cmd is running it. cmd re-reads the file by offset, and a line deleted
+mid-run made it skip the meteora-dbc step.
