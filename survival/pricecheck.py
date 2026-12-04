@@ -4,7 +4,7 @@ The snapshot gives 24 h volume only. A token counts as active on day N only if i
 $1k AND its last traded close on day N is at least 10% of the peak reached up to the end of day N (SPEC,
 survival/outcomes.py). Candles of the launch pool and the graduated pool are merged.
 
-Day 1 is reported EXCLUDING the launch-hour candle (docs/METHOD_CHANGES.md, v2): many tokens trade only in
+Day 1 is reported EXCLUDING the launch-hour candle (docs/THRESHOLD_CHANGES.md, v2): many tokens trade only in
 their first hour, and the 24 h snapshot sometimes still contains that hour and sometimes not. The volume of the
 launch-hour candle is stored separately so both readings can be computed.
 """

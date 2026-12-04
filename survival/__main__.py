@@ -50,6 +50,16 @@ def cmd_hourly(args: argparse.Namespace) -> None:
         for target in (24, 168, 336):
             counts = pricecheck.run(cg, db, target)  # new screen passers only; samples are one-off runs
             print(f"  price test day {target // 24}: {counts} calls {cg.calls}", flush=True)
+    from survival import report
+
+    report.build(db)  # refresh web/data for the dashboard
+
+
+def cmd_report(args: argparse.Namespace) -> None:
+    from survival import report
+
+    s = report.build(connect())
+    print("tokens", s["tokens"], "| survival cells", len(s["survival"]), "| bias runs", len(s["bias"]))
 
 
 def main() -> None:
@@ -63,6 +73,8 @@ def main() -> None:
     c.set_defaults(func=cmd_capture)
     h = sub.add_parser("hourly", help="capture newest cohort hour + age snapshots")
     h.set_defaults(func=cmd_hourly)
+    r = sub.add_parser("report", help="build web/data (summary.json + lookup shards) from the database")
+    r.set_defaults(func=cmd_report)
     args = p.parse_args()
     args.func(args)
 
