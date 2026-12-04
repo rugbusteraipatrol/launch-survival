@@ -47,6 +47,13 @@ def test_window_is_anchored_to_launch_not_utc_day() -> None:
     assert status_at_day(candles, L, 2, now_ts=L + 3 * DAY) is Status.BELOW
 
 
+def test_launch_hour_candle_counts_for_day_1() -> None:
+    # real candles are aligned to the clock hour: the first one starts up to 1 h before the launch
+    first = Candle(L - 40 * 60, 1.0, 1.0, 1.0, 1.0, 5_000)
+    assert status_at_day([first], L, 1, now_ts=L + 3 * DAY) is Status.ACTIVE
+    assert status_at_day([first], L, 2, now_ts=L + 3 * DAY) is Status.BELOW
+
+
 def test_graduated_token_alive_via_second_pool() -> None:
     curve = [c(1, 1.0, 50_000), c(5, 2.0, 80_000)]  # curve stops trading after graduation
     amm = [c(150, 1.5, 3_000)]  # trading continues on the graduated pool

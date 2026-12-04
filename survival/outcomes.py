@@ -55,12 +55,14 @@ def status_at_day(
         return Status.TOO_YOUNG
     if not data_ok:
         return Status.UNRESOLVED
-    # an hourly candle starting at ts covers [ts, ts+1h); count it if it starts inside the window
-    window = [c for c in candles if start <= c.ts < end]
+    # an hourly candle starting at ts covers [ts, ts+1h); count it in the window its start falls in.
+    # The launch-hour candle starts BEFORE the launch (candles are aligned to the clock hour), so its
+    # start is clamped to the launch time, otherwise all first-hour trading would be dropped from day 1.
+    window = [c for c in candles if start <= max(c.ts, launch_ts) < end]
     volume = sum(c.volume_usd for c in window)
     if volume < min_volume_usd:
         return Status.BELOW
-    seen = [c for c in candles if c.ts < end]
+    seen = [c for c in candles if max(c.ts, launch_ts) < end]
     peak = max((c.high for c in seen), default=0.0)
     traded = [c for c in window if c.volume_usd > 0]
     close = traded[-1].close if traded else 0.0
