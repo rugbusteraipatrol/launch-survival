@@ -87,3 +87,8 @@ intervals do not overlap.
 
 Process note: never edit a .cmd file while cmd is running it. cmd re-reads the file by offset, and a line deleted
 mid-run made it skip the meteora-dbc step.
+
+## 2026-12-05: market crash during the study window
+
+BTC fell below $50k on 4-5 Dec and briefly to about $42k (a rumour that AI breaks crypto signatures; OpenAI denied it; more than $3.6B liquidated). Cohorts born on 4-6 Dec reach day 1 and day 7 in a falling market. Compare their survival with earlier cohorts before reading one pooled number as normal; the dashboard pools all launch days.
+
