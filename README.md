@@ -49,8 +49,16 @@ The pipeline makes about 200–500 calls per hour. CoinGecko attribution appears
 ## How Solana is used
 
 The study covers Solana launchpads only. Its unit is a Solana token mint, and you can look up any mint on the
-dashboard. *(Planned before 15 Dec: the daily dataset SHA-256 written as a Solana Memo, so anyone can check that a
-downloaded dataset matches the version committed at a given slot.)*
+dashboard.
+
+The frozen dataset is anchored on Solana: one SHA-256 over the per-table file hashes is written as a Memo
+transaction (`python -m survival anchor`). Anyone can check a download against it with no key and no wallet:
+
+```bash
+python -m survival verify --cluster mainnet --tx <signature>   # prints MATCH or NO MATCH, the slot and the time
+```
+
+*(The signature of the final anchor is added here when the dataset is frozen on 12 Dec.)*
 
 ## Run it
 

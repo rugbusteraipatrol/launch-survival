@@ -91,6 +91,34 @@ def cmd_demo(args: argparse.Namespace) -> None:
     print("dashboard data written to web/data; view it with: python -m http.server 8000 --directory web")
 
 
+def cmd_verify(args: argparse.Namespace) -> None:
+    from pathlib import Path
+
+    from survival import anchor
+
+    r = anchor.verify(args.tx, args.cluster, Path(args.dataset))
+    when = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(r["block_time"])) if r["block_time"] else "?"
+    print(f"{args.cluster} slot {r['slot']} ({when}), signed by {r['signer']}")
+    print("expected:", r["expected"])
+    print("on chain:", r["found"] or "no memo")
+    print("MATCH: this dataset is the one anchored in that transaction" if r["ok"] else "NO MATCH")
+    if not r["ok"]:
+        raise SystemExit(1)
+
+
+def cmd_anchor(args: argparse.Namespace) -> None:
+    from pathlib import Path
+
+    from survival import anchor
+
+    if args.cluster == "mainnet" and not args.keypair:
+        raise SystemExit("mainnet needs an explicit --keypair (a dedicated wallet, funded by its owner)")
+    keypair = Path(args.keypair or "keys/devnet.json")
+    sig = anchor.anchor(keypair, args.cluster, Path(args.dataset), airdrop=args.cluster == "devnet")
+    print("memo sent:", sig)
+    print(f"check it: python -m survival verify --cluster {args.cluster} --tx {sig}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="survival")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -109,6 +137,16 @@ def main() -> None:
     d = sub.add_parser("demo", help="rebuild the dashboard from the frozen dataset (no API key)")
     d.add_argument("--dataset", default="dist/dataset")
     d.set_defaults(func=cmd_demo)
+    v = sub.add_parser("verify", help="check the local dataset against a Solana Memo transaction (no key needed)")
+    v.add_argument("--tx", required=True)
+    v.add_argument("--cluster", choices=("devnet", "mainnet"), default="devnet")
+    v.add_argument("--dataset", default="dist/dataset")
+    v.set_defaults(func=cmd_verify)
+    a = sub.add_parser("anchor", help="write the dataset digest to Solana as a Memo (needs solders + a keypair)")
+    a.add_argument("--cluster", choices=("devnet", "mainnet"), default="devnet")
+    a.add_argument("--keypair", default="")
+    a.add_argument("--dataset", default="dist/dataset")
+    a.set_defaults(func=cmd_anchor)
     args = p.parse_args()
     args.func(args)
 
