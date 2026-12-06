@@ -92,3 +92,9 @@ mid-run made it skip the meteora-dbc step.
 
 BTC fell below $50k on 4-5 Dec and briefly to about $42k (a rumour that AI breaks crypto signatures; OpenAI denied it; more than $3.6B liquidated). Cohorts born on 4-6 Dec reach day 1 and day 7 in a falling market. Compare their survival with earlier cohorts before reading one pooled number as normal; the dashboard pools all launch days.
 
+
+## 2026-12-06: Meteora DBC price-test failures are real, third bias window
+
+Meteora DBC, day 1: 1,212 tokens pass the volume screen and fail the price test, and 1,201 of them had graduated within the first hour. A random sample of three (DD, Jordglob, QAURA) shows the same thing. The bonding curve has one candle at about $25k FDV. The DAMM v2 destination pool now holds about $1 of liquidity at an FDV under $1, and its 24 h volume is $0. The liquidity is gone, so this is not a merge or units bug. "Below" is the right outcome. Caveat: the peak comes from a single bonding-curve candle.
+
+Third bias window (pump.fun born 2026-11-28T20 to 11-29T20, re-queried 2026-12-06): every token 17/33,196 survive day 7. A late study finds 3,712 of them, and 12 of those 3,700 survive, about 6x higher. Pooled over three windows: every token 59/97,072 (0.061%), late study 41/12,361 (0.33%). The late study sees 12.7% of launches.
