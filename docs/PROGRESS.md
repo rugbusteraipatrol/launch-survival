@@ -98,3 +98,12 @@ BTC fell below $50k on 4-5 Dec and briefly to about $42k (a rumour that AI break
 Meteora DBC, day 1: 1,212 tokens pass the volume screen and fail the price test, and 1,201 of them had graduated within the first hour. A random sample of three (DD, Jordglob, QAURA) shows the same thing. The bonding curve has one candle at about $25k FDV. The DAMM v2 destination pool now holds about $1 of liquidity at an FDV under $1, and its 24 h volume is $0. The liquidity is gone, so this is not a merge or units bug. "Below" is the right outcome. Caveat: the peak comes from a single bonding-curve candle.
 
 Third bias window (pump.fun born 2026-11-28T20 to 11-29T20, re-queried 2026-12-06): every token 17/33,196 survive day 7. A late study finds 3,712 of them, and 12 of those 3,700 survive, about 6x higher. Pooled over three windows: every token 59/97,072 (0.061%), late study 41/12,361 (0.33%). The late study sees 12.7% of launches.
+
+## 2026-12-08: first mainnet anchor (test)
+
+- Dedicated anchor wallet `CMziRTT6d1iXC3tm4rV1oCSofnERfy8C8pzg652SxPcD`, funded by the author (0.03 SOL).
+- Test export of 8 Dec (482,466 pools, 477,042 snapshots) anchored as a Memo:
+  `3sk4XG95xoBTiZ1VKptscVcpbsXMTK4X8A1AxEcEwKdr1ivcVcV9RKmcNBoHXbhEd74KouVDiTs1dASsbGAqTc8K`
+  (slot 478995085, 2026-12-08 12:40:04 UTC). Fee 0.000005 SOL.
+- `verify` on that export: MATCH. One byte appended to one file: refused (SHA-256 does not match manifest.json).
+- This is a test of the path. The final anchor is written after the freeze on 12 Dec.
