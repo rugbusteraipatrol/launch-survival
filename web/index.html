@@ -28,6 +28,9 @@ p{max-width:68ch}
 .mono,.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
 section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px;margin-top:20px}
 .lede{font-size:1.1rem;margin:.2rem 0 0}
+.headline{font-size:1.35rem;font-weight:600;margin:.9rem 0 0;text-wrap:balance}
+.headline b{color:var(--late)}
+.ex{background:none;border:0;padding:0;color:var(--fg);text-decoration:underline;cursor:pointer;font:inherit}
 .kicker{font:600 .75rem "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .bars{display:grid;gap:14px;margin-top:12px}
 .bar-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;align-items:center}
@@ -64,31 +67,32 @@ a{color:inherit}
   <div class="kicker">Solana launchpads · CoinGecko onchain data</div>
   <h1>Launch Survival</h1>
   <p class="lede">Every new token on six Solana launchpads, followed from the hour it launched. How many are still really trading a day and a week later, and how much rosier the answer looks if you start counting late.</p>
+  <p class="headline" id="headline"></p>
   <p class="muted" id="meta">Loading…</p>
 
   <section id="bias-sec">
-    <h2>Counting late makes survival look several times better</h2>
+    <h2 id="bias-h">Counting late makes survival look several times better</h2>
     <p class="muted">CoinGecko's pool search lists young pump.fun pools completely, but after about 7 days most of them drop out. A study that starts a week late only sees the survivors' neighbourhood. Same launch hours, two denominators.</p>
     <div class="bars" id="bias"></div>
-    <div class="legend"><span><span class="sw" style="background:var(--full)"></span>Every token, captured while young</span><span><span class="sw" style="background:var(--late)"></span>Only tokens still listed after 7 days (a late study)</span><span>Whiskers: Wilson 95% interval</span></div>
+    <div class="legend"><span><span class="sw" style="background:var(--full)"></span>Every token, captured while young</span><span><span class="sw" style="background:var(--late)"></span>Only tokens still listed after 7 days (a late study)</span><span>Whiskers: Wilson 95% interval</span><span>Data: <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a></span></div>
   </section>
 
   <section>
     <h2>Still trading, by launchpad</h2>
-    <p class="muted">Active on day N = at least $1,000 traded that day and the last price at least 10% of the peak so far. Day 1 leaves out the launch hour. Cells with fewer than 30 resolved tokens are grey.</p>
+    <p class="muted">Active on day N = at least $1,000 traded that day and the last price at least 10% of the peak so far. Day 1 leaves out the launch hour. Cells with fewer than 30 resolved tokens are grey. <b>Day 1, 7 and 14 are separate cohorts</b> (every token old enough for that day), not one curve of the same tokens. Resolved = the token has an outcome for that day; pending and missing are counted apart.</p>
     <div class="scroll"><table id="surv"><thead><tr><th>Launchpad</th><th>Day</th><th>Active</th><th>Resolved</th><th>Rate</th><th>95% interval</th><th>Pending</th><th>Missing</th></tr></thead><tbody></tbody></table></div>
   </section>
 
   <section id="grad-sec">
     <h2>Graduating is not surviving</h2>
-    <p class="muted">pump.fun tokens split by whether they had graduated to PumpSwap by 24 hours, then tested on day 7 with the same rule as the table above.</p>
+    <p class="muted">pump.fun tokens with a recorded 24-hour graduation status and a resolved day-7 outcome, split by whether they had graduated to PumpSwap by 24 hours, then tested on day 7 with the same rule as the table above. This is an observed difference, not proof that graduation causes survival.</p>
     <div class="bars" id="grad"></div>
-    <div class="legend"><span><span class="sw" style="background:var(--full)"></span>Graduated by 24 h</span><span><span class="sw" style="background:var(--late)"></span>Not graduated</span><span>Whiskers: Wilson 95% interval</span></div>
+    <div class="legend"><span><span class="sw" style="background:var(--full)"></span>Graduated by 24 h</span><span><span class="sw" style="background:var(--late)"></span>Not graduated</span><span>Whiskers: Wilson 95% interval</span><span>Data: <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a></span></div>
   </section>
 
   <section>
     <h2>Look up a token</h2>
-    <p class="muted">Paste a token mint launched on one of the six launchpads since late November.</p>
+    <p class="muted">Paste a token mint launched on one of the six launchpads between 25 Nov and 13 Dec 2026 to see its day 1 and day 7 result. Example: <button class="ex" type="button" id="ex">AUpmNmDV…9kpump</button></p>
     <form class="lookup" id="lk"><input id="mint" placeholder="Token mint address" autocomplete="off" spellcheck="false" aria-label="Token mint address"><button type="submit">Check</button></form>
     <div id="result"></div>
   </section>
@@ -99,6 +103,7 @@ a{color:inherit}
       <li><b>Unit:</b> one launched token. A pump.fun token that graduates moves its trading to a PumpSwap pool, so both pools count as one token.</li>
       <li><b>Capture:</b> every new pool from CoinGecko's pool search (<span class="mono">megafilter</span>) in 1–2 hour windows while it is young, then a snapshot of every pool at 24 h, 7 days and 14 days (<span class="mono">pools/multi</span>). No sampling.</li>
       <li><b>Price test:</b> hourly candles (<span class="mono">ohlcv/hour</span>) for every token that passes the volume screen, plus seeded random samples of tokens that fail it to check the screen.</li>
+      <li><b>Coverage:</b> launches of 25–30 Nov were captured on 2 Dec at 1–7 days old (historical backfill, so they have no day-1 snapshot); from 1 Dec every launch was captured at about 23 hours. All code was written from 1 Dec 2026.</li>
       <li><b>Missing data</b> is its own bucket, never counted as alive or dead. <b>Pending</b> = passed the screen, candle test not run yet.</li>
       <li><b>Graduation on Meteora DBC</b> is not used as an outcome: most of those tokens "graduate" within a minute of launch.</li>
       <li>Definitions changed once after publication (day 1 now leaves out the launch hour); see <span class="mono">THRESHOLD_CHANGES.md</span> in the repo.</li>
@@ -139,8 +144,12 @@ function renderBias(s){
   const listed=s.bias.reduce((a,r)=>a+r.still_listed,0), cap=s.bias.reduce((a,r)=>a+r.captured,0);
   el.append(bar("Every token",full,"var(--full)",max), bar("Late study",late,"var(--late)",max));
   const ratio = full.p ? (late.p/full.p).toFixed(1) : "–";
+  document.getElementById("bias-h").textContent=`Counting a week late makes day‑7 survival look ${ratio}× better`;
+  document.getElementById("headline").innerHTML=`Start counting pumpfun launches a week late and day‑7 survival looks <b>${ratio}× better</b>: ${pct(late.p,2)} instead of ${pct(full.p,2)}.`;
+  const hh=t=>t.slice(5,13).replace("T"," ")+":00";
+  const win=s.bias.map(b=>`${hh(new Date(Date.parse(b.born_from+"Z")+1000).toISOString())} – ${hh(b.born_to)}`).join("; ");
   const note=document.createElement("p");note.className="muted";
-  note.innerHTML=`pump.fun, active on day 7, ${s.bias.length} launch day(s) pooled. A late study still finds <b>${pct(listed/cap,1)}</b> of the launches and sees a day-7 rate <b>${ratio}×</b> the true one.`;
+  note.innerHTML=`pump.fun, active on day 7. ${s.bias.length} launch windows (UTC, 2026): ${win}. A week after launch, CoinGecko's pool search still listed <b>${pct(listed/cap,1)}</b> of these launches (${fmt(listed)} of ${fmt(cap)}). Same launch windows, same activity test, two denominators: the late study's day-7 rate is <b>${ratio}×</b> the rate for every token.`;
   el.append(note);
 }
 function renderGrad(s){
@@ -152,7 +161,7 @@ function renderGrad(s){
   el.append(bar("Graduated",yes.rate,"var(--full)",max), bar("Not graduated",no.rate,"var(--late)",max));
   const ratio=no.rate.p?Math.round(yes.rate.p/no.rate.p):"–";
   const note=document.createElement("p");note.className="muted";
-  note.innerHTML=`Graduated tokens are about <b>${ratio}×</b> more likely to be active on day 7, yet <b>${pct(1-yes.rate.p,1)}</b> of them are not.`;
+  note.innerHTML=`Graduated tokens are about <b>${ratio}×</b> more likely to be active on day 7, yet <b>${pct(1-yes.rate.p,1)}</b> of graduates were below the activity threshold on day 7.`;
   el.append(note);
 }
 function renderTable(s){
@@ -164,6 +173,7 @@ function renderTable(s){
       <td class="num"><b>${pct(c.rate.p,2)}</b></td><td class="num">${pct(c.rate.lo,2)} – ${pct(c.rate.hi,2)}</td><td class="num">${fmt(c.pending)}</td><td class="num">${fmt(c.unresolved)}</td>`;
     tb.append(tr);
   }
+  const cap=document.createElement("caption");cap.className="muted";cap.style.captionSide="bottom";cap.style.textAlign="left";cap.style.paddingTop="8px";cap.innerHTML=`0.00% = 0 observed in that cohort. Data: <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a>`;document.getElementById("surv").append(cap);
 }
 function base(dex, day){
   const c=SUMMARY.survival.find(x=>x.dex===dex&&x.day===day);
@@ -174,8 +184,9 @@ async function lookup(e){
   const m=document.getElementById("mint").value.trim(), out=document.getElementById("result");
   if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)){out.textContent="That does not look like a Solana address.";return}
   out.textContent="Looking up…";
-  let shard={};
-  try{const r=await fetch(`data/lookup/${shardOf(m)}.json`); if(r.ok) shard=await r.json();}catch(_){}
+  let shard;
+  try{const r=await fetch(`data/lookup/${shardOf(m)}.json`); if(!r.ok) throw 0; shard=await r.json();}
+  catch(_){out.textContent="Could not load the lookup data. Check your connection and try again.";return}
   const t=shard[m];
   if(!t){out.textContent="Not in the study. It may have launched before late November, on another launchpad, or in the last 24 hours.";return}
   const [dex,created,pool,grad,d1,d7]=t;
@@ -193,6 +204,7 @@ fetch("data/summary.json").then(r=>r.json()).then(s=>{
   renderBias(s); renderTable(s); renderGrad(s);
 }).catch(()=>{document.getElementById("meta").textContent="Could not load data/summary.json."});
 document.getElementById("lk").addEventListener("submit",lookup);
+document.getElementById("ex").addEventListener("click",()=>{document.getElementById("mint").value="AUpmNmDVaBs5LZSef978pMwLmWSDXXjcxH23cC9kpump";document.getElementById("lk").requestSubmit()});
 </script>
 </body>
 </html>
