@@ -79,6 +79,13 @@ a{color:inherit}
     <div class="scroll"><table id="surv"><thead><tr><th>Launchpad</th><th>Day</th><th>Active</th><th>Resolved</th><th>Rate</th><th>95% interval</th><th>Pending</th><th>Missing</th></tr></thead><tbody></tbody></table></div>
   </section>
 
+  <section id="grad-sec">
+    <h2>Graduating is not surviving</h2>
+    <p class="muted">pump.fun tokens split by whether they had graduated to PumpSwap by 24 hours, then tested on day 7 with the same rule as the table above.</p>
+    <div class="bars" id="grad"></div>
+    <div class="legend"><span><span class="sw" style="background:var(--full)"></span>Graduated by 24 h</span><span><span class="sw" style="background:var(--late)"></span>Not graduated</span><span>Whiskers: Wilson 95% interval</span></div>
+  </section>
+
   <section>
     <h2>Look up a token</h2>
     <p class="muted">Paste a token mint launched on one of the six launchpads since late November.</p>
@@ -136,6 +143,18 @@ function renderBias(s){
   note.innerHTML=`pump.fun, active on day 7, ${s.bias.length} launch day(s) pooled. A late study still finds <b>${pct(listed/cap,1)}</b> of the launches and sees a day-7 rate <b>${ratio}×</b> the true one.`;
   el.append(note);
 }
+function renderGrad(s){
+  const el=document.getElementById("grad");
+  const g=(s.graduation||[]).filter(c=>c.dex==="pump-fun"&&c.day===7);
+  const yes=g.find(c=>c.graduated_by_24h), no=g.find(c=>!c.graduated_by_24h);
+  if(!yes||!no||!yes.shown||!no.shown){document.getElementById("grad-sec").hidden=true;return}
+  const max=Math.max(yes.rate.hi,no.rate.hi)*1.35;
+  el.append(bar("Graduated",yes.rate,"var(--full)",max), bar("Not graduated",no.rate,"var(--late)",max));
+  const ratio=no.rate.p?Math.round(yes.rate.p/no.rate.p):"–";
+  const note=document.createElement("p");note.className="muted";
+  note.innerHTML=`Graduated tokens are about <b>${ratio}×</b> more likely to be active on day 7, yet <b>${pct(1-yes.rate.p,1)}</b> of them are not.`;
+  el.append(note);
+}
 function renderTable(s){
   const tb=document.querySelector("#surv tbody");
   const rows=[...s.survival].sort((a,b)=>(a.dex==="pump-fun"?-1:0)-(b.dex==="pump-fun"?-1:0)||a.dex.localeCompare(b.dex)||a.day-b.day);
@@ -171,7 +190,7 @@ async function lookup(e){
 fetch("data/summary.json").then(r=>r.json()).then(s=>{
   SUMMARY=s;
   document.getElementById("meta").innerHTML=`<span class="num">${fmt(s.tokens)}</span> tokens launched ${s.launch_range[0].slice(0,10)} → ${s.launch_range[1].slice(0,10)} · updated ${s.generated_at.replace("T"," ").slice(0,16)} UTC · definitions ${s.thresholds_version}`;
-  renderBias(s); renderTable(s);
+  renderBias(s); renderTable(s); renderGrad(s);
 }).catch(()=>{document.getElementById("meta").textContent="Could not load data/summary.json."});
 document.getElementById("lk").addEventListener("submit",lookup);
 </script>
