@@ -90,15 +90,16 @@ a{color:inherit}
     <h2>How it is measured</h2>
     <ul>
       <li><b>Unit:</b> one launched token. A pump.fun token that graduates moves its trading to a PumpSwap pool, so both pools count as one token.</li>
-      <li><b>Capture:</b> every new pool from CoinGecko's pool search (<span class="mono">megafilter</span>) in 1–2 hour windows while it is young, then a snapshot of every pool at 24 h and 7 days (<span class="mono">pools/multi</span>). No sampling.</li>
+      <li><b>Capture:</b> every new pool from CoinGecko's pool search (<span class="mono">megafilter</span>) in 1–2 hour windows while it is young, then a snapshot of every pool at 24 h, 7 days and 14 days (<span class="mono">pools/multi</span>). No sampling.</li>
       <li><b>Price test:</b> hourly candles (<span class="mono">ohlcv/hour</span>) for every token that passes the volume screen, plus seeded random samples of tokens that fail it to check the screen.</li>
       <li><b>Missing data</b> is its own bucket, never counted as alive or dead. <b>Pending</b> = passed the screen, candle test not run yet.</li>
       <li><b>Graduation on Meteora DBC</b> is not used as an outcome: most of those tokens "graduate" within a minute of launch.</li>
       <li>Definitions changed once after publication (day 1 now leaves out the launch hour); see <span class="mono">THRESHOLD_CHANGES.md</span> in the repo.</li>
+      <li><b>Frozen and anchored on Solana:</b> these numbers come from the dataset frozen on 14 Dec 2026. Its SHA-256 is written in a <a href="https://explorer.solana.com/tx/64UDRQHBXZhBL2KFY4SPV9hf9cZDpJcjKVprHY7pXee8isJZNZPq34SkKkzxGMiCJmkNd55HRRom4BbrdSuRw6tR" rel="noopener">Solana Memo transaction</a>; anyone can download the dataset and check it with <span class="mono">python -m survival verify</span>, no key or wallet needed.</li>
     </ul>
   </section>
 
-  <footer>Data: <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a> (onchain DEX data). Not financial advice; survival here is a market-activity measure, not a verdict on any token.</footer>
+  <footer>Data: <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a> (onchain DEX data). Code and dataset: <a href="https://github.com/rugbusteraipatrol/launch-survival" rel="noopener">GitHub</a>. Not financial advice; survival here is a market-activity measure, not a verdict on any token.</footer>
 </div>
 <script>
 const pct = (p, d) => p == null ? "–" : (100 * p).toFixed(d ?? (p < 0.01 ? 2 : 1)) + "%";

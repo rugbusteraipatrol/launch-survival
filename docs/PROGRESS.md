@@ -107,3 +107,17 @@ Third bias window (pump.fun born 2026-11-28T20 to 11-29T20, re-queried 2026-12-0
   (slot 478995085, 2026-12-08 12:40:04 UTC). Fee 0.000005 SOL.
 - `verify` on that export: MATCH. One byte appended to one file: refused (SHA-256 does not match manifest.json).
 - This is a test of the path. The final anchor is written after the freeze on 12 Dec.
+
+## 2026-12-14: dataset frozen and anchored on Solana mainnet
+
+- Export at 2026-12-14 09:55 UTC: pools 634,932, snapshots 878,192, price_status 27,729, bias_requery 12,858,
+  capture_runs 1,841 rows. Tokens launched 2026-11-25T00:41Z to 2026-12-13T10:04Z.
+- Digest `2f86c76f57805d706562366978abee23b5bd60b69f65371e174be584f52103d5` (thresholds v2) written as a Memo by the
+  dedicated anchor wallet `CMziRTT6d1iXC3tm4rV1oCSofnERfy8C8pzg652SxPcD`:
+  `64UDRQHBXZhBL2KFY4SPV9hf9cZDpJcjKVprHY7pXee8isJZNZPq34SkKkzxGMiCJmkNd55HRRom4BbrdSuRw6tR`, slot 481366887.
+- `verify --cluster mainnet` on the frozen copy: MATCH.
+- Dashboard rebuilt with `demo` from the frozen dataset and deployed, so every number on the page is the anchored one.
+- Headline cells (Wilson 95%): pump.fun day 1 5,906/370,259 = 1.60% [1.56–1.64], day 7 214/361,175 = 0.06%
+  [0.05–0.07], day 14 39/95,317 = 0.04% [0.03–0.06]. Raydium LaunchLab day 7 9/4,305 = 0.21%, Meteora DBC day 7
+  8/15,918 = 0.05%, LetsBonk and Bags day 7 0. Day 1, 7 and 14 are different cohorts, so they are not a curve of the
+  same tokens.

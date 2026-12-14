@@ -3,7 +3,10 @@
 **How many new Solana launchpad tokens are still really trading one day and one week after launch, and how
 much rosier does that number look if you start counting late?**
 
-Live dashboard and token lookup: **https://launch-survival.pages.dev** (refreshed every hour)
+Live dashboard and token lookup: **https://launch-survival.pages.dev**
+
+The dashboard shows the dataset frozen on **14 Dec 2026, 09:55 UTC**: 634,932 tokens launched 25 Nov – 13 Dec 2026.
+Frozen dataset (CSV.gz + SHA-256 manifest): [release dataset-2026-12-14](https://github.com/rugbusteraipatrol/launch-survival/releases/tag/dataset-2026-12-14).
 
 Built for the Long Tail hackathon (Superteam × CoinGecko API), Analytics track, 1–15 Dec 2026.
 Everything in this repository was written from 1 December 2026 on (see [What is new](#what-is-new)).
@@ -58,7 +61,17 @@ transaction (`python -m survival anchor`). Anyone can check a download against i
 python -m survival verify --cluster mainnet --tx <signature>   # prints MATCH or NO MATCH, the slot and the time
 ```
 
-*(The signature of the final anchor is added here when the dataset is frozen on 12 Dec.)*
+**Final anchor** (frozen dataset of 14 Dec 2026):
+
+- Signature: [`64UDRQHBXZhBL2KFY4SPV9hf9cZDpJcjKVprHY7pXee8isJZNZPq34SkKkzxGMiCJmkNd55HRRom4BbrdSuRw6tR`](https://explorer.solana.com/tx/64UDRQHBXZhBL2KFY4SPV9hf9cZDpJcjKVprHY7pXee8isJZNZPq34SkKkzxGMiCJmkNd55HRRom4BbrdSuRw6tR)
+- Slot 481366887, 2026-12-14 09:55:44 UTC, signed by `CMziRTT6d1iXC3tm4rV1oCSofnERfy8C8pzg652SxPcD` (a dedicated wallet that only writes these memos)
+- Memo: `launch-survival dataset v2 sha256:2f86c76f57805d706562366978abee23b5bd60b69f65371e174be584f52103d5`
+
+```bash
+python -m survival verify --cluster mainnet --tx 64UDRQHBXZhBL2KFY4SPV9hf9cZDpJcjKVprHY7pXee8isJZNZPq34SkKkzxGMiCJmkNd55HRRom4BbrdSuRw6tR
+```
+
+Change one byte of any file and `verify` refuses the dataset before it even reaches the chain check.
 
 ## Run it
 
@@ -66,12 +79,13 @@ Python 3.12+.
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -e .        # Windows: .venv\Scripts\pip install -e .
+# optional, only to write a new anchor: pip install -e .[solana]
 ```
 
 **Without an API key:** rebuild every number from the frozen dataset.
 
 ```bash
-# put the dataset release in dist/dataset/ (manifest.json + *.csv.gz; SHA-256 checked on load)
+# download the 6 files of the dataset release into dist/dataset/ (manifest.json + *.csv.gz; SHA-256 checked on load)
 python -m survival demo
 python -m http.server 8000 --directory web               # open http://localhost:8000
 ```
@@ -96,6 +110,7 @@ Build log with every number and decision: [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Limits
 
-- The study window starts in late November 2026. Day 30 cannot be measured without bias before 15 Dec, so it is
-  not shown.
+- The study window is 25 Nov – 13 Dec 2026, a short period that includes the 4–5 Dec market drop. Day 30 cannot
+  be measured inside it, so it is not shown.
+- The dashboard is frozen at the anchored dataset. The capture job keeps running locally after the hackathon.
 - "Active" means market activity, not a verdict on a token or its creator. Nothing here is financial advice.
